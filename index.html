@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>kejyakkk</title>
+    <style>
+        :root {
+            --neon-pink: #ff2a74;
+            --neon-blue: #05d9e8;
+            --neon-green: #39ff14;
+            --cyber-dark: #020215;
+            --terminal-bg: rgba(5, 5, 30, 0.85);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        body {
+            background-color: var(--cyber-dark);
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            position: relative;
+            padding: 20px 0;
+        }
+
+        /* Sci-Fi Grid & Scanline Effect */
+        .cyber-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: 
+                linear-gradient(rgba(5, 217, 232, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(5, 217, 232, 0.03) 1px, transparent 1px);
+            background-size: 25px 25px;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .cyber-bg::before {
+            content: " ";
+            display: block;
+            position: absolute;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 2;
+            background-size: 100% 2px, 3px 100%;
+        }
+
+        /* Matrix Stream */
+        .particle {
+            position: absolute;
+            color: var(--neon-blue);
+            font-size: 11px;
+            opacity: 0.25;
+            pointer-events: none;
+            animation: fall 4s linear infinite;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-50px); opacity: 0; }
+            10% { opacity: 0.5; }
+            90% { opacity: 0.5; }
+            100% { transform: translateY(105vh); opacity: 0; }
+        }
+
+        /* Main Hologram Panel */
+        .hologram-panel {
+            position: relative;
+            z-index: 10;
+            width: 92%;
+            max-width: 650px;
+            background: var(--terminal-bg);
+            border: 2px solid var(--neon-blue);
+            border-radius: 16px;
+            padding: 35px 25px;
+            box-shadow: 0 0 30px rgba(5, 217, 232, 0.2), inset 0 0 20px rgba(5, 217, 232, 0.1);
+            backdrop-filter: blur(10px);
+            border-image: linear-gradient(to bottom right, var(--neon-blue), var(--neon-pink)) 1;
+        }
+
+        .panel-tag {
+            position: absolute;
+            top: -12px; right: 30px;
+            background: var(--cyber-dark);
+            padding: 0 12px;
+            color: var(--neon-pink);
+            font-size: 0.75rem;
+            font-weight: bold;
+            border: 1px solid var(--neon-pink);
+            letter-spacing: 2px;
+        }
+
+        /* Glitch Text */
+        .title-container {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .cyber-title {
+            font-size: 2.3rem;
+            font-weight: 900;
+            color: #fff;
+            text-shadow: 0 0 10px var(--neon-pink);
+            letter-spacing: 3px;
+        }
+
+        /* Neon Timer Dashboard */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin: 25px 0;
+        }
+
+        .db-card {
+            border: 1px solid rgba(5, 217, 232, 0.3);
+            background: rgba(0, 0, 0, 0.4);
+            padding: 15px 2px;
+            border-radius: 8px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .db-card::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 3px;
+            background: var(--neon-blue);
+            box-shadow: 0 0 10px var(--neon-blue);
+        }
+
+        .db-val {
+            font-size: 1.7rem;
+            font-weight: bold;
+            color: var(--neon-blue);
+            text-shadow: 0 0 8px rgba(5, 217, 232, 0.6);
+        }
+
+        .db-label {
+            font-size: 0.65rem;
+            color: #7f8c8d;
+            letter-spacing: 1px;
+            margin-top: 5px;
+            display: block;
+        }
+
+        /* Terminal Console Box */
+        .console-box {
+            background: rgba(0, 0, 10, 0.95);
+            border: 1px solid rgba(255, 42, 116, 0.3);
+            border-radius: 8px;
+            padding: 20px;
+            text-align: left;
+            position: relative;
+            min-height: 250px;
+            box-shadow: inset 0 0 15px rgba(255, 42, 116, 0.05);
+        }
+
+        .console-header {
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid #1a1a3a;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+
+        .win-dot { width: 8px; height: 8px; border-radius: 50%; margin-right: 6px;}
+        .win-dot.close { background: #ff5555; }
+        .win-dot.min { background: #ffaa00; }
+        .win-dot.max { background: #00aa00; }
+
+        .console-body {
+            font-size: 0.88rem;
+            line-height: 1.6;
+            color: var(--neon-green);
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        /* Scanning Laser Overlay */
+        .scanner-line {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 4px;
+            background: var(--neon-pink);
+            box-shadow: 0 0 15px var(--neon-pink);
+            opacity: 0;
+            z-index: 20;
+        }
+
+        @keyframes scanMove {
+            0% { top: 0%; }
+            50% { top: 100%; }
+            100% { top: 0%; }
+        }
+
+        /* Neon Core Button */
+        .control-panel {
+            text-align: center;
+            margin-top: 25px;
+        }
+
+        .cyber-btn {
+            background: transparent;
+            color: var(--neon-pink);
+            border: 2px solid var(--neon-pink);
+            padding: 14px 32px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border-radius: 4px;
+            position: relative;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 10px rgba(255, 42, 116, 0.1);
+        }
+
+        .cyber-btn:hover {
+            background: var(--neon-pink);
+            color: #fff;
+            box-shadow: 0 0 25px var(--neon-pink);
+            text-shadow: 0 0 5px #fff;
+        }
+
+        .cyber-btn:disabled {
+            border-color: #444;
+            color: #444;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        /* Custom Scrollbar untuk Terminal */
+        .console-body::-webkit-scrollbar { width: 4px; }
+        .console-body::-webkit-scrollbar-track { background: rgba(0,0,0,0.1); }
+        .console-body::-webkit-scrollbar-thumb { background: var(--neon-blue); }
+    </style>
+</head>
+<body>
+
+    <div class="cyber-bg"></div>
+    <div id="matrixContainer"></div>
+
+    <div class="hologram-panel">
+        <div class="panel-tag">SECURE_RELATIONSHIP_V3.0</div>
+        
+        <div class="title-container">
+            <h1 class="cyber-title">DEAR KEZIA</h1>
+            <p style="color: var(--neon-blue); font-size: 0.75rem; letter-spacing: 2px; margin-top: 5px;">
+                DIGITAL INFRASTRUCTURE // GIOR 🔗 KEZIA
+            </p>
+        </div>
+
+        <div class="dashboard-grid">
+            <div class="db-card"><div class="db-val" id="d-days">000</div><div class="db-label">DAYS</div></div>
+            <div class="db-card"><div class="db-val" id="d-hours">00</div><div class="db-label">HOURS</div></div>
+            <div class="db-card"><div class="db-val" id="d-mins">00</div><div class="db-label">MINUTES</div></div>
+            <div class="db-card"><div class="db-val" id="d-secs">00</div><div class="db-label">SECONDS</div></div>
+        </div>
+
+        <div class="console-box">
+            <div class="scanner-line" id="laser"></div>
+            <div class="console-header">
+                <div class="win-dot close"></div><div class="win-dot min"></div><div class="win-dot max"></div>
+                <span style="font-size: 0.7rem; color: #555; margin-left: 15px;">root@gior_heart:~/kezia_sector</span>
+            </div>
+            <div class="console-body" id="logOutput">
+                [SYSTEM] System initialized successfully.<br>
+                [SYSTEM] Link status: LOCKED.<br>
+                [SYSTEM] Target ID: Kezia Keren Sabatina.<br>
+                [SYSTEM] Awaiting identity biometric authorization...
+            </div>
+        </div>
+
+        <div class="control-panel">
+            <button class="cyber-btn" id="triggerBtn" onclick="startQuantumDecryption()">Authorize & Sync ⚡</button>
+        </div>
+    </div>
+
+    <script>
+        // Set Waktu Jadian Murni 26 Februari 2026 00:00:00
+        const epochTime = new Date(2026, 1, 26, 0, 0, 0).getTime();
+
+        function syncChronograph() {
+            const delta = new Date().getTime() - epochTime;
+            if (delta < 0) return;
+
+            const days = Math.floor(delta / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((delta % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const mins = Math.floor((delta % (1000 * 60 * 60)) / (1000 * 60));
+            const secs = Math.floor((delta % (1000 * 60)) / 1000);
+
+            document.getElementById('d-days').innerText = String(days).padStart(3, '0');
+            document.getElementById('d-hours').innerText = String(hours).padStart(2, '0');
+            document.getElementById('d-mins').innerText = String(mins).padStart(2, '0');
+            document.getElementById('d-secs').innerText = String(secs).padStart(2, '0');
+        }
+        setInterval(syncChronograph, 1000);
+        syncChronograph();
+
+        // Audio Synth Engine (Anak IT Gak Butuh File .mp3)
+        let audioCtx = null;
+        function playBeep(freq, duration, type="sine") {
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.04, audioCtx.currentTime); // low volume
+                gain.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + duration);
+                
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch(e) { console.log("Audio context blocked"); }
+        }
+
+        // Background Particles
+        function makeStream() {
+            const box = document.getElementById('matrixContainer');
+            if(!box) return;
+            const p = document.createElement('div');
+            p.classList.add('particle');
+            const units = ['0','1','❤️','[X]','<3','SYS'];
+            p.innerText = units[Math.floor(Math.random() * units.length)];
+            p.style.left = Math.random() * 100 + 'vw';
+            p.style.animationDuration = (Math.random() * 3 + 3) + 's';
+            box.appendChild(p);
+            setTimeout(() => { p.remove(); }, 4000);
+        }
+        setInterval(makeStream, 150);
+
+        // Sequence Scripting
+        const operationsLog = [
+            "<br><span style='color:var(--neon-pink)'>[ACCESS] Biometric authorization granted.</span>",
+            "[SCAN] Initializing core structural analysis...",
+            "[LOAD] Syncing data pipeline to Feb 26, 2026...",
+            "[LOAD] Memory blocks decryption: 34%... 68%... 100% [SUCCESS]",
+            "<br><span style='color:#fff'><b>>>> OPENING ENCRYPTED FILE: MY_CONFESSION.TXT</b></span>",
+            "Hai my sayangg adee Kezia Keren Sabatina,",
+            "Maaf telatt! SeLamAT TanGgAl 26 yaaa sayanggggg,",
+            "hehe udahh 3 bulann yachhh. Semogaaa di bulan bulan kedepannyaaaa kitaa bisa selalu  rayain bareng yaaa, walaupun kita lagi jauhh, mau sejauh jarak apapun dan perbedaan waktu gimana pun, kita bakal selaluu ucapin satuu sama lain di setiap tanggal 26 di setiap bulannya weheheheh",
+            "<i>maafff kalauu aku jarang ada kabar, ngilang, dan susah kasih waktuu, tapii percayaa yaa, aku tetap selaluu sayanggg, cintaa, dan kangenn kamu setiap harii</i>",
+            "makasiihh yaa sayangg udah selalu mau coba ngertiin aku dan selalu nunggu aku, aku harapp kamuu selaluu sehatt dikelilinginn samaa semua kebaikan yang ada di dunia ini :)",
+            "<br><span style='color:var(--neon-pink)'> I love you all ways, Always sayanggggg... ❤️</span>",
+            "<br><span style='color:var(--neon-pink)'>Mwaa mwaa mwaaaa❤️</span>",
+            "<br><span style='color:var(--neon-pink)'>[STATUS] Love protocol running on infinite loop... ❤️</span>",
+            "<br><b>-- Signed: jiorrr --</b>"
+        ];
+
+        function startQuantumDecryption() {
+            // Trigger audio boot
+            playBeep(440, 0.1);
+            setTimeout(() => playBeep(880, 0.15), 100);
+            setTimeout(() => playBeep(1200, 0.3, "square"), 250);
+
+            const btn = document.getElementById('triggerBtn');
+            btn.disabled = true;
+            btn.innerText = "SCANNING SYSTEM...";
+
+            // Aktifkan animasi Laser Laser Scanner
+            const laser = document.getElementById('laser');
+            laser.style.opacity = '1';
+            laser.style.animation = 'scanMove 2s linear infinite';
+
+            const screen = document.getElementById('logOutput');
+            let index = 0;
+
+            // Beri jeda 2 detik untuk proses "Scanning" laser fiksi ilmiah biar dramatis
+            setTimeout(() => {
+                laser.style.animation = 'none';
+                laser.style.opacity = '0';
+                btn.innerText = "DECRYPTED";
+                
+                function printScriptLine() {
+                    if (index < operationsLog.length) {
+                        screen.innerHTML += "<br>" + operationsLog[index];
+                        // Efek suara ketikan keyboard fiksi ilmiah murni
+                        playBeep(Math.random() * 300 + 600, 0.04, "triangle");
+                        index++;
+                        screen.scrollTop = screen.scrollHeight;
+                        setTimeout(printScriptLine, 950); // Jeda antar baris teks
+                    } else {
+                        // Sound sukses akhir
+                        playBeep(1000, 0.1);
+                        setTimeout(() => playBeep(1500, 0.4), 120);
+                        // Efek ledakan biner di background
+                        for(let i=0; i<40; i++) { setTimeout(makeStream, i * 30); }
+                    }
+                }
+                printScriptLine();
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
